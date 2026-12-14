@@ -1,0 +1,24 @@
+name: Lint
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install yamllint and actionlint
+        run: |
+          pipx install yamllint==1.38.0
+          pipx install actionlint-py==1.7.12.25
+      - run: yamllint .
+      # actionlint checks every run: block with shellcheck, and silently skips
+      # that check when shellcheck is missing: make sure it is there.
+      - run: shellcheck --version
+      - run: actionlint
